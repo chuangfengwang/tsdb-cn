@@ -80,6 +80,7 @@ RUN git clone https://github.com/timescale/pg_textsearch.git \
 
 # ----------------------------------------------------------
 # 5. 配置默认加载的扩展和参数. 通过 Init 脚本启用 pg_textsearch,zhparser,pg_jieba 库
+# 2026-12-07 fix bug: https://github.com/timescale/pg_textsearch/issues/591
 # ----------------------------------------------------------
 RUN echo "ALTER SYSTEM SET shared_preload_libraries = pg_stat_statements, timescaledb, pg_textsearch, zhparser, pg_jieba;" > /docker-entrypoint-initdb.d/020_init_search_config.sql \
     && echo "ALTER SYSTEM SET \"zhparser.dict_in_memory\" = 'on';" >> /docker-entrypoint-initdb.d/020_init_search_config.sql \
