@@ -34,7 +34,7 @@ podman login --get-login ghcr.io
 echo "$ghcr_token" | podman --connection kubuntu26 login ghcr.io -u "$ghcr_user" --password-stdin
 podman --connection kubuntu26 login --get-login ghcr.io
 
-export tsdb_cn_version='v1.1.2'
+export tsdb_cn_version='v1.2.0'
 
 # 在不同架构主机上构建并推送 ghcr
 podman --connection kubuntu26 build -t localhost/timescale-bm25-cn:pg17-${tsdb_cn_version}-amd64 .
@@ -81,7 +81,7 @@ podman run \
 -e POSTGRES_PASSWORD=${tsdb_password} \
 -p 15435:5432 \
 -v $(pwd)/tsdb_data:/home/postgres/pgdata/data:Z,U \
-localhost/timescale-bm25-cn:pg17-v1.1.2-arm64
+localhost/timescale-bm25-cn:pg17-v1.2.0-arm64
 
 # 进入容器检查文件配置
 podman exec -it tsdb-local /bin/bash

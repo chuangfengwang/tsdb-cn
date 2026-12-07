@@ -11,7 +11,7 @@ podman run \
 -e POSTGRES_PASSWORD=${tsdb_password} \
 -p 15435:5432 \
 -v $(pwd)/tsdb_data:/home/postgres/pgdata/data:Z,U \
-ghcr.io/chuangfengwang/timescale-bm25-cn:pg17-v1.1.2
+ghcr.io/chuangfengwang/timescale-bm25-cn:pg17-v1.2.0
 
 # 调试容器
 podman exec -it tsdb /bin/bash

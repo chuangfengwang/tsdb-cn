@@ -8,7 +8,7 @@ ENV PATH="/usr/lib/postgresql/17/bin:${PATH}"
 # SCWS 版本 (锁定版本以保证稳定性)
 ENV SCWS_VERSION=1.2.3
 # pg_textsearch 版本 (锁定版本以保证稳定性)
-ENV PG_TEXTSEARCH_TAG=v1.3.1
+ENV PG_TEXTSEARCH_TAG=v1.6.1
 
 # ----------------------------------------------------------
 # 1. 安装系统依赖
@@ -81,7 +81,7 @@ RUN git clone https://github.com/timescale/pg_textsearch.git \
 # ----------------------------------------------------------
 # 5. 配置默认加载的扩展和参数. 通过 Init 脚本启用 pg_textsearch,zhparser,pg_jieba 库
 # ----------------------------------------------------------
-RUN echo "ALTER SYSTEM SET shared_preload_libraries = pg_stat_statements, timescaledb, pg_textsearch, zhparser, pg_jieba;" > /docker-entrypoint-initdb.d/99-init-config.sql \
+RUN echo "ALTER SYSTEM SET shared_preload_libraries = pg_stat_statements, timescaledb, pg_textsearch, zhparser, pg_jieba;" >> /docker-entrypoint-initdb.d/020_init_search_config.sql \
     && echo "ALTER SYSTEM SET \"zhparser.dict_in_memory\" = 'on';" >> /docker-entrypoint-initdb.d/020_init_search_config.sql
 
 # ----------------------------------------------------------
