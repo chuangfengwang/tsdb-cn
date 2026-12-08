@@ -5,13 +5,22 @@
 # 环境变量里配置数据库默认密码
 export tsdb_password=xxxxxxxxx
 
-# 启动容器
+# 启动容器。
+# --shm-size=2g 不是可选项: 容器默认 /dev/shm 只有 64MB, 而 pg_textsearch 的 BM25 memtable 缓存
+#   建在动态共享内存里(memory_limit 默认 2GB)。一旦分配失败, 后端会卡死在 LWLock 上, 之后所有
+#   写 bm25 索引表的语句永久阻塞, pg_cancel_backend 无效, 只能重启数据库。
+#   取值建议 ≥ 2 × pg_textsearch.memory_limit; tmpfs 按实际用量占用内存, 上限调大本身无成本。
+#   排查与修复全过程见 docs/incident-2026-12-pg-textsearch-tapir-lock.md
 podman run \
 --name tsdb \
 -e POSTGRES_PASSWORD=${tsdb_password} \
+--shm-size=2g \
 -p 15435:5432 \
 -v $(pwd)/tsdb_data:/home/postgres/pgdata/data:Z,U \
 ghcr.io/chuangfengwang/timescale-bm25-cn:pg17-v1.2.0
+
+# 确认 shm 已生效(默认 64MB, 期望 2.0G)
+podman exec tsdb df -h /dev/shm
 
 # 调试容器
 podman exec -it tsdb /bin/bash

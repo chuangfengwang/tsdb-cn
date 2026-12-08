@@ -93,12 +93,19 @@ export tsdb_password="xxxxxx"
 
 mkdir -p tsdb_data
 
+# --shm-size 必给: 默认 /dev/shm 64MB, pg_textsearch 的 BM25 缓存建在共享内存里(memory_limit 默认
+#   2GB), 分配失败会自锁在 LWLock 上, 只能重启数据库。建议 >= 2 x memory_limit, 详见
+#   docs/incident-2026-12-pg-textsearch-tapir-lock.md
 podman run \
 --name tsdb-local \
 -e POSTGRES_PASSWORD=${tsdb_password} \
+--shm-size=2g \
 -p 15435:5432 \
 -v $(pwd)/tsdb_data:/home/postgres/pgdata/data:Z,U \
 localhost/timescale-bm25-cn:pg17-v1.2.0-arm64
+
+# 确认 shm 已生效(默认 64MB, 期望 2.0G)
+podman exec tsdb-local df -h /dev/shm
 
 # 进入容器检查文件配置
 podman exec -it tsdb-local /bin/bash

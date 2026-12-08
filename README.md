@@ -20,12 +20,22 @@ export tsdb_password=your_password_here
 mkdir -p tsdb_data
 
 # Start the container
+# --shm-size is NOT optional: container default /dev/shm is 64MB, while pg_textsearch builds its
+#   BM25 memtable cache in dynamic shared memory (memory_limit defaults to 2GB). When that
+#   allocation fails, the backend hangs on an LWLock, every later write to the bm25-indexed table
+#   blocks forever, pg_cancel_backend does NOT help, and only a database restart clears it.
+#   Keep it >= 2 x pg_textsearch.memory_limit; tmpfs only consumes what is actually used.
+#   See docs/incident-2026-12-pg-textsearch-tapir-lock.md
 podman run \
 --name tsdb \
 -e POSTGRES_PASSWORD=${tsdb_password} \
+--shm-size=2g \
 -p 15435:5432 \
 -v $(pwd)/tsdb_data:/home/postgres/pgdata/data:Z,U \
 ghcr.io/chuangfengwang/timescale-bm25-cn:pg17-v1.2.0
+
+# Verify: default is 64MB, expect 2.0G
+podman exec tsdb df -h /dev/shm
 
 ```
 

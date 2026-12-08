@@ -1,0 +1,33 @@
+# 关键配置: /dev/shm(2g) ≥ 2 × memory_limit
+#   1) shm_size: 2g        —— 容器默认 /dev/shm 只有 64MB
+#   2) memory_limit 降到 768MB —— 保持 /dev/shm(2g) ≥ 2 × memory_limit 这条经验比例
+#
+# 应用方式:
+#   docker compose up -d tsdb-cn        # shm_size 只有"重建容器"才生效, restart 不生效
+#   docker inspect -f '{{.HostConfig.ShmSize}}' tsdb-cn   # 期望 2147483648
+
+services:
+  tsdb-cn:
+    image: ghcr.io/chuangfengwang/timescale-bm25-cn:pg17-v1.2.0
+    container_name: tokavi_tsdb-cn
+    restart: unless-stopped
+    network_mode: bridge
+    shm_size: 2g
+
+    environment:
+      POSTGRES_PASSWORD: "<your_init_pg_password>"   # 挪到 .env / secret, 别留明文在仓库里
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./tsdb17_data:/home/postgres/pgdata/data
+
+    # 完全声明式地把 GUC 写进容器启动参数(不用手工 ALTER SYSTEM)。
+    #     用之前必须先确认镜像原本的 CMD, 否则会把 shared_preload_libraries 之类的启动项弄丢:
+    #         docker inspect -f '{{json .Config.Entrypoint}} {{json .Config.Cmd}}' tokavi_tsdb-cn
+    #     如果结果是 ["postgres"](没有 -D/其他 -c), 取消下面的注释即可; 否则保持注释, 用方案 A。
+    command:
+      - postgres
+      - -c
+      - pg_textsearch.memtable_cache_enabled=off
+      - -c
+      - pg_textsearch.memory_limit=768MB
