@@ -44,7 +44,7 @@ psql -h localhost -p 15435 -U postgres
 postgres=# SHOW shared_preload_libraries;
           shared_preload_libraries
 ---------------------------------------------
- timescaledb,pg_textsearch,zhparser,pg_jieba
+ pg_stat_statements,timescaledb,pg_textsearch,zhparser,pg_jieba
 
 -- Enable extensions
 CREATE EXTENSION IF NOT EXISTS pg_textsearch;

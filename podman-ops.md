@@ -12,10 +12,27 @@ sudo systemctl enable podman.socket
 sudo systemctl start podman.socket
 sudo systemctl status podman.socket
 
-
-systemctl --user enable podman.socket --now
+# 连接 Ubuntu 上的 podman server
+# 启动并设为开机自启（Rootless 模式）
+systemctl --user enable --now podman.socket
 systemctl --user start podman.socket
 systemctl status podman.socket
+
+# 允许用户退出登录后继续保持服务运行
+loginctl enable-linger $USER
+
+# 查看当前用户的 UID 和 Socket 路径（记下输出，下一步要用）
+echo "/run/user/$(id -u)/podman/podman.sock"
+# /run/user/1000/podman/podman.sock
+
+# 在 podman client 主机上执行
+podman system connection add kubuntu26 \
+  --identity ~/.ssh/id_ed25519 \
+  ssh://user@ubuntu-ip/run/user/1000/podman/podman.sock
+
+# 查看当前配置的连接
+podman system connection list
+
 ```
 
 
